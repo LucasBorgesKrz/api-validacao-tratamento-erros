@@ -1,0 +1,55 @@
+### Requisições de teste (VS Code "REST Client"; no Postman/Insomnia use "Import" ou copie as URLs).
+### Antes: npm start
+@baseUrl = http://localhost:3000
+
+### 1) Criar usuário válido -> 201
+# @name criar
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Maria Silva", "email": "maria@exemplo.com", "idade": 30, "saldoInicial": 100 }
+
+### 2) Validação: e-mail inválido, idade <= 0, nome ausente -> 400 VALIDATION_ERROR
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "email": "nao-e-email", "idade": 0 }
+
+### 3) JSON com erro de sintaxe -> 400 INVALID_JSON
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Maria",
+
+### 4) Rota inexistente -> 404 ROUTE_NOT_FOUND
+GET {{baseUrl}}/rota-que-nao-existe
+
+### 5) Erro interno -> 500 INTERNAL_SERVER_ERROR (stack trace só no console do servidor)
+GET {{baseUrl}}/debug/erro
+
+### 6) E-mail duplicado (rode o item 1 duas vezes) -> 409 USER_ALREADY_EXISTS
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Maria Silva", "email": "maria@exemplo.com", "idade": 30 }
+
+### 7) Saque com saldo suficiente -> 200 (precisa ter rodado o item 1)
+POST {{baseUrl}}/usuarios/{{criar.response.body.id}}/saques
+Content-Type: application/json
+
+{ "valor": 40 }
+
+### 8) Saque maior que o saldo -> 422 INSUFFICIENT_FUNDS
+POST {{baseUrl}}/usuarios/{{criar.response.body.id}}/saques
+Content-Type: application/json
+
+{ "valor": 5000 }
+
+### 9) Usuário inexistente -> 404 USER_NOT_FOUND
+GET {{baseUrl}}/usuarios/123e4567-e89b-42d3-a456-426614174000
+
+### 10) id que não é UUID -> 400 VALIDATION_ERROR
+GET {{baseUrl}}/usuarios/abc
+
+### 11) Listar usuários -> 200
+GET {{baseUrl}}/usuarios
