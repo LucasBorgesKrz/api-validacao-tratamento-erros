@@ -102,7 +102,7 @@ O stack trace é um mapa interno da aplicação, e quem o recebe ganha de graça
 
 - **Estrutura de pastas e do servidor:** caminhos como `C:\app\src\db\conexao.js:42` revelam o sistema operacional, a organização do projeto e onde ficam os arquivos.
 - **Bibliotecas e versões:** frames como `node_modules/express/...` ou `node_modules/mysql2/...` mostram quais dependências são usadas. Com isso o atacante procura vulnerabilidades *conhecidas* (CVEs) exatamente daquelas versões.
-- **Detalhes do banco de dados:** mensagens como `no such table: usuarios (SELECT * FROM usuarios WHERE ...)` entregam nomes de tabelas, colunas e a forma da consulta — material valioso para montar um SQL Injection.
+- **Detalhes do banco de dados:** mensagens como `no such table: usuarios (SELECT * FROM usuarios WHERE ...)` entregam nomes de tabelas, colunas e a forma da consulta, material valioso para montar um SQL Injection.
 - **Lógica e pontos fracos:** o rastro mostra o caminho do código até a falha, permitindo provocar erros de propósito para descobrir o que o sistema faz e onde ele quebra.
 - **Segredos:** às vezes a mensagem de erro inclui strings de conexão, usuário do banco ou valores de configuração.
 
@@ -112,10 +112,10 @@ Por isso o servidor deve **registrar o detalhe internamente** (log, que só a eq
 
 Quando todo erro tem o mesmo formato (`status`, `error`, `message`, `details`, `timestamp`), o frontend pode tratar falhas **de forma automatizada, sem "achismo"**:
 
-- **Um único tratador de erros:** um interceptor (Axios/fetch) lê `error` e decide o que fazer — `VALIDATION_ERROR` mostra mensagens nos campos, `USER_ALREADY_EXISTS` sugere "fazer login", `INTERNAL_SERVER_ERROR` mostra um aviso genérico, e assim por diante. Sem precisar adivinhar o formato de cada rota.
+- **Um único tratador de erros:** um interceptor (Axios/fetch) lê `error` e decide o que fazer, `VALIDATION_ERROR` mostra mensagens nos campos, `USER_ALREADY_EXISTS` sugere "fazer login", `INTERNAL_SERVER_ERROR` mostra um aviso genérico, e assim por diante. Sem precisar adivinhar o formato de cada rota.
 - **Erros por campo:** `details[].field` permite pintar de vermelho exatamente o input errado e exibir a mensagem dele, sem *parsear* texto livre.
 - **Código estável vs. texto:** o frontend decide a lógica pelo código (`error`), que é um contrato estável; a `message` pode mudar de redação (ou idioma) sem quebrar nada.
 - **Previsibilidade:** como `details` é sempre um array e os campos sempre existem, não há `undefined` inesperado nem `try/catch` defensivo em cada tela. Menos bugs, menos retrabalho entre os times e documentação simples (o catálogo de erros acima).
-- **Códigos HTTP corretos** (400, 404, 409, 422, 500) deixam claro de quem é a culpa — do cliente (4xx, corrigir e reenviar) ou do servidor (5xx, tentar de novo depois) —, e o frontend pode, por exemplo, repetir automaticamente apenas nos 5xx.
+- **Códigos HTTP corretos** (400, 404, 409, 422, 500) deixam claro de quem é a culpa, do cliente (4xx, corrigir e reenviar) ou do servidor (5xx, tentar de novo depois), , e o frontend pode, por exemplo, repetir automaticamente apenas nos 5xx.
 
 Em resumo: a API passa a ter um **contrato previsível**, tanto para o que dá certo quanto para o que dá errado.
